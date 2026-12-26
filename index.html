@@ -270,17 +270,19 @@ const ucVar=k=>M[k]&&!M[k].dis&&UC[M[k].f[0][0]]&&!az&&!navigator.connection?.sa
 const BL={},yerel=location.protocol==='file:';const indir=u=>yerel?Promise.resolve(u):BL[u]||(BL[u]=fetch(u).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(e=>{delete BL[u];throw e}));
 const hazir=async(v,src,ms)=>{const no=v.no=(v.no||0)+1;const is=(async()=>{const u=await indir(src);if(v.no!==no)return false;if(v.dataset.src!==src||v.error){v.dataset.src=src;v.src=u}v.muted=true;await v.play();if(v.no!==no)return false;v.pause();v.currentTime=0;return true})().catch(()=>false);return Promise.race([is,bekle(ms).then(()=>false)])};
 const oyna=(v,erken)=>new Promise(r=>{let b=0;const son=()=>{if(!b){b=1;v.ontimeupdate=v.onended=null;clearInterval(t);r()}};const t=setInterval(()=>{if(v.duration&&v.duration-v.currentTime<erken)son()},40);v.onended=son;v.play().catch(son);setTimeout(son,6000)});
-async function ucus(k,disi,goz){const no=++ucNo,f=M[k].f[0][0],w='medya/'+UC[f]+'.mp4',i='medya/i_'+f+'.mp4';document.body.classList.add('bekler');yukle(yol(f,'m'));const p2=hazir(V2,i,disi?9000:4500);let ok=await(disi?hazir(V1,w,4500):p2);if(!ok&&disi){disi=false;ok=await p2}document.body.classList.remove('bekler');if(no!==ucNo)return;if(!ok){goz();ucBitir(no);return}
+async function ucus(k,disi,goz){const no=++ucNo,f=M[k].f[0][0],w='medya/'+UC[f]+'.mp4',i='medya/i_'+f+'.mp4';document.body.classList.add('bekler');yukle(yol(f,'m'));const p2=disi&&!yerel?indir(w).catch(()=>0).then(()=>hazir(V2,i,8000)):hazir(V2,i,6000);let ok=await(disi?hazir(V1,w,7000):p2);if(!ok&&disi){disi=false;ok=await p2}document.body.classList.remove('bekler');if(no!==ucNo)return;if(!ok){goz();ucBitir(no);return}
  UW.hidden=false;V1.classList.toggle('v',disi);V2.classList.toggle('v',!disi);void UW.offsetWidth;UW.classList.add('v');setTimeout(goz,340);
- if(disi){await oyna(V1,.3);if(no!==ucNo)return;if(!await Promise.race([p2,bekle(500).then(()=>0)])){ucBitir(no);return}V2.classList.add('v')}
+ if(disi){await oyna(V1,.3);if(no!==ucNo)return;if(!await Promise.race([p2,bekle(1800).then(()=>0)])){ucBitir(no);return}V2.classList.add('v')}
  await oyna(V2,.06);ucBitir(no)}
 function ucBitir(no){if(no&&no!==ucNo)return;const q=++ucNo;UW.classList.remove('v');setTimeout(()=>{if(q!==ucNo)return;UW.hidden=true;V1.pause();V2.pause();V1.classList.remove('v');V2.classList.remove('v')},380)}
 UW.onclick=()=>ucBitir();
-for(const t of['pointerover','pointerdown'])document.addEventListener(t,e=>{if(t==='pointerover'&&e.pointerType!=='mouse')return;const k=e.target.closest?.('[data-gir]')?.dataset.gir;if(!k||!ucVar(k)||yerel)return;const f=M[k].f[0][0],mek=M[yer]&&!M[yer].dis;for(const u of[mek?0:UC[f],'i_'+f])if(u)indir('medya/'+u+'.mp4').catch(()=>{})});
+for(const t of['pointerover','pointerdown'])document.addEventListener(t,e=>{if(t==='pointerover'&&e.pointerType!=='mouse')return;const hb=e.target.closest?.('[data-gir],.et'),k=hb?.dataset.gir||hb?.dataset.k;if(!k||!ucVar(k)||yerel)return;const f=M[k].f[0][0],mek=M[yer]&&!M[yer].dis;for(const u of[mek?0:UC[f],'i_'+f])if(u)indir('medya/'+u+'.mp4').catch(()=>{})});
 
 /* gecis ve adres */
+/* disaridaki etiketlerin videolarini sirayla onceden indir */
+let onNo=0;async function onIndir(){const no=++onNo,c=navigator.connection;if(yerel||az||c?.saveData||/2g|3g/.test(c?.effectiveType||''))return;await bekle(900);const u=[...new Set($$('.et').filter(b=>b.offsetParent&&ucVar(b.dataset.k)).map(b=>UC[M[b.dataset.k].f[0][0]]))].slice(0,10);for(const w of u){while(!UW.hidden||document.body.classList.contains('bekler'))await new Promise(r=>setTimeout(r,300));if(no!==onNo||yer!=='dis')return;await indir('medya/'+w+'.mp4').catch(()=>0)}}
 function git(h,vur){if(h!==yer&&ucVar(h)&&$('#giris').hidden){const mek=M[yer]&&!M[yer].dis;ucus(h,!mek,()=>{if(yer!==h)gec(h,vur)});return}ucBitir();gec(h,vur)}
-function gec(h,vur){if(location.hash.slice(1)!==h){try{history.pushState(null,'','#'+h)}catch(e){location.hash=h}}goster(h,vur)}
+function gec(h,vur){if(location.hash.slice(1)!==h){try{history.pushState(null,'','#'+h)}catch(e){location.hash=h}}goster(h,vur);if(h==='dis'&&gr.hidden)onIndir()}
 function goster(h,vur){let s='dis';if(/^kat-/.test(h)&&KAT[h.slice(4)])s='kat';else if(h==='liste')s='liste';else if(M[h])s='mekan';else h='dis';
  if(s!=='mekan'&&s!=='liste')son=h;yer=h;$$('.sahne').forEach(e=>{e.classList.toggle('acik',e.id===s);e.inert=e.id!==s});
  $$('nav button').forEach(b=>b.setAttribute('aria-current',(b.dataset.git==='dis'&&(s==='dis'||!!M[h]?.dis))||(b.dataset.git==='kat-z'&&(s==='kat'||(s==='mekan'&&!M[h].dis)))||b.dataset.git===h));
@@ -300,7 +302,7 @@ $('#ara').oninput=listele;$('#sonuc').addEventListener('click',e=>{const b=e.tar
 
 /* giris */
 const gr=$('#giris'),v=$('video',gr);let bitti=0;
-function bitir(){if(bitti)return;bitti=1;gr.classList.add('git');v.pause();setTimeout(()=>{gr.hidden=true;v.removeAttribute('src');v.load()},950)}
+function bitir(){if(bitti)return;bitti=1;gr.classList.add('git');v.pause();setTimeout(()=>{gr.hidden=true;v.removeAttribute('src');v.load();if(yer==='dis')onIndir()},950)}
 $('#gec').onclick=bitir;v.onended=bitir;v.onerror=()=>setTimeout(bitir,2600);
 v.ontimeupdate=()=>{if(v.duration&&v.duration-v.currentTime<.55)bitir()};
 {const k=document.createElement('script');k.src='kucuk.js';k.onload=()=>$$('.kart img,.serit img,.acilar img').forEach(i=>{const f=(i.getAttribute('src')||'').match(/^medya\/(.+)_m\.jpg$/);if(f&&KUC[f[1]])i.src=KUC[f[1]]});document.body.append(k)}
